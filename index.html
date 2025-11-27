@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Word Frequency Counter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Tailwind (browser build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="flex items-center justify-center min-h-screen bg-indigo-50 p-4">
+
+  <!-- ==================== CARD ==================== -->
+  <div class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 space-y-6">
+
+    <h1 class="text-2xl font-semibold text-gray-800 text-center">
+      Word Frequency Counter
+    </h1>
+
+    <!-- -------- INPUT FIELD -------- -->
+    <textarea id="textInput"
+              rows="6"
+              placeholder="Paste or type your text here…"
+              class="w-full resize-none border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-lg leading-relaxed"></textarea>
+
+    <!-- -------- BUTTON -------- -->
+    <button id="countBtn"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-md transition-colors">
+      Count Words
+    </button>
+
+    <!-- -------- RESULT AREA -------- -->
+    <div id="resultSection" class="hidden space-y-4">
+
+      <h2 class="text-xl font-medium text-gray-700 text-center">
+        Word Frequencies
+      </h2>
+
+      <!-- Table container – scrollable on small screens -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Word</th>
+              <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Count</th>
+            </tr>
+          </thead>
+          <tbody id="freqTableBody" class="bg-white divide-y divide-gray-200">
+            <!-- Rows inserted by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    const textInput      = document.getElementById('textInput');
+    const countBtn       = document.getElementById('countBtn');
+    const resultSection  = document.getElementById('resultSection');
+    const freqTableBody  = document.getElementById('freqTableBody');
+
+    // Utility: strip punctuation, collapse whitespace, lower‑case
+    function normalise(text) {
+      return text
+        .toLowerCase()
+        .replace(/[^\w\s']/g, '')   // remove punctuation except apostrophe
+        .replace(/\s+/g, ' ')       // collapse multiple spaces/newlines
+        .trim();
+    }
+
+    // Build a frequency map {word: count}
+    function getFrequencies(normalisedText) {
+      const words = normalisedText.split(' ');
+      const freq  = {};
+
+      for (const w of words) {
+        if (w === '') continue;               // skip empty strings
+        freq[w] = (freq[w] || 0) + 1;
+      }
+      return freq;
+    }
+
+    // Render the map into the table, sorted descending by count
+    function renderTable(freqMap) {
+      // Convert to array of [word, count] and sort
+      const entries = Object.entries(freqMap)
+        .sort((a, b) => b[1] - a[1]);   // highest count first
+
+      // Clear previous rows
+      freqTableBody.innerHTML = '';
+
+      // Populate rows
+      for (const [word, count] of entries) {
+        const tr = document.createElement('tr');
+
+        const tdWord = document.createElement('td');
+        tdWord.className = 'px-4 py-2 text-sm text-gray-800';
+        tdWord.textContent = word;
+
+        const tdCount = document.createElement('td');
+        tdCount.className = 'px-4 py-2 text-sm text-gray-800';
+        tdCount.textContent = count;
+
+        tr.appendChild(tdWord);
+        tr.appendChild(tdCount);
+        freqTableBody.appendChild(tr);
+      }
+    }
+
+    // Main handler
+    function countWords() {
+      const raw = textInput.value;
+      if (!raw.trim()) {
+        // Nothing entered – hide results and give a gentle hint
+        resultSection.classList.add('hidden');
+        alert('Please enter some text first.');
+        return;
+      }
+
+      const cleaned   = normalise(raw);
+      const frequencies = getFrequencies(cleaned);
+
+      renderTable(frequencies);
+      resultSection.classList.remove('hidden');
+    }
+
+    // Bind events
+    countBtn.addEventListener('click', countWords);
+    // Allow Enter (without Shift) to trigger counting while textarea is focused
+    textInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        countWords();
+      }
+    });
+  </script>
+</body>
+</html>
